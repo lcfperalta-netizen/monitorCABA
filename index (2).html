@@ -1,0 +1,339 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Monitor CABA — Catálogo de indicadores</title>
+<style>
+  :root {
+    --bg: #fafafa;
+    --card-bg: #ffffff;
+    --border: #e4e4e7;
+    --text: #18181b;
+    --text-muted: #71717a;
+    --green-bg: #dcfce7;
+    --green-text: #166534;
+    --amber-bg: #fef3c7;
+    --amber-text: #92400e;
+    --zinc-bg: #f4f4f5;
+    --zinc-text: #3f3f46;
+    --link: #2563eb;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+  }
+  main {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 40px 16px;
+  }
+  header h1 {
+    font-size: 1.5rem;
+    font-weight: 600;
+    margin: 0 0 4px;
+  }
+  header p {
+    margin: 0;
+    font-size: 0.9rem;
+    color: var(--text-muted);
+    max-width: 700px;
+  }
+  .controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin: 24px 0 12px;
+  }
+  .controls input,
+  .controls select {
+    padding: 8px 12px;
+    border-radius: 6px;
+    border: 1px solid var(--border);
+    font-size: 0.9rem;
+    background: var(--card-bg);
+    color: var(--text);
+  }
+  .controls input {
+    flex: 1;
+    min-width: 220px;
+  }
+  .count {
+    font-size: 0.85rem;
+    color: var(--text-muted);
+    margin: 0 0 12px;
+  }
+  .table-wrap {
+    overflow-x: auto;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: var(--card-bg);
+  }
+  table {
+    width: 100%;
+    min-width: 900px;
+    border-collapse: collapse;
+    font-size: 0.875rem;
+    text-align: left;
+  }
+  thead {
+    background: var(--zinc-bg);
+    color: var(--text-muted);
+  }
+  th, td {
+    padding: 10px 12px;
+    vertical-align: top;
+  }
+  tbody tr {
+    border-top: 1px solid var(--border);
+  }
+  tbody tr:hover {
+    background: var(--zinc-bg);
+  }
+  .id-cell { color: var(--text-muted); }
+  .subtext { font-size: 0.75rem; color: var(--text-muted); margin-top: 2px; }
+  .badge {
+    display: inline-block;
+    padding: 2px 10px;
+    border-radius: 999px;
+    font-size: 0.75rem;
+    font-weight: 500;
+    white-space: nowrap;
+  }
+  .badge.ok { background: var(--green-bg); color: var(--green-text); }
+  .badge.warn { background: var(--amber-bg); color: var(--amber-text); }
+  .badge.other { background: var(--zinc-bg); color: var(--zinc-text); }
+  .links { display: flex; flex-direction: column; gap: 4px; }
+  a { color: var(--link); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  .status-msg {
+    padding: 12px 16px;
+    border-radius: 8px;
+    font-size: 0.9rem;
+    margin: 24px 0;
+  }
+  .status-msg.error {
+    background: #fef2f2;
+    border: 1px solid #fecaca;
+    color: #b91c1c;
+  }
+  .status-msg.loading {
+    background: #eff6ff;
+    border: 1px solid #bfdbfe;
+    color: #1d4ed8;
+  }
+  footer {
+    margin-top: 32px;
+    font-size: 0.75rem;
+    color: var(--text-muted);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0a0a0a;
+      --card-bg: #141414;
+      --border: #27272a;
+      --text: #f4f4f5;
+      --text-muted: #a1a1aa;
+      --green-bg: #14532d;
+      --green-text: #86efac;
+      --amber-bg: #451a03;
+      --amber-text: #fcd34d;
+      --zinc-bg: #1f1f23;
+      --zinc-text: #d4d4d8;
+      --link: #60a5fa;
+    }
+    .status-msg.error { background: #450a0a; border-color: #7f1d1d; color: #fca5a5; }
+    .status-msg.loading { background: #172554; border-color: #1e3a8a; color: #93c5fd; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>Monitor CABA — Catálogo de indicadores</h1>
+    <p>
+      Registro maestro de indicadores publicados por IDECBA, INDEC y organismos del GCBA
+      para la Ciudad Autónoma de Buenos Aires.
+    </p>
+  </header>
+
+  <div id="status"></div>
+
+  <div id="content" style="display:none;">
+    <div class="controls">
+      <input type="text" id="search" placeholder="Buscar indicador, fuente o nota..." />
+      <select id="grupo-filter">
+        <option value="">Todos los grupos</option>
+      </select>
+      <select id="estado-filter">
+        <option value="">Todos los estados</option>
+      </select>
+    </div>
+
+    <p class="count" id="count"></p>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Grupo</th>
+            <th>Indicador</th>
+            <th>Fuente</th>
+            <th>Nivel</th>
+            <th>Frecuencia</th>
+            <th>Último dato</th>
+            <th>Estado</th>
+            <th>Enlaces</th>
+          </tr>
+        </thead>
+        <tbody id="table-body"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <footer>
+    Fuente: Google Sheet "Registro maestro de indicadores - IDECBA / CABA". Datos cargados en vivo desde la planilla publicada.
+  </footer>
+</main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js"></script>
+<script>
+  const SHEET_ID = "1Nr7jYRJhPfqHF5rLITaXgZJ5prBf7aQ-";
+  const SHEET_GID = "587978606";
+  const SHEET_CSV_URL = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:csv&gid=${SHEET_GID}`;
+
+  const COLUMN_ORDER = [
+    "id", "grupo", "subgrupo", "indicador", "fuente", "instrumento",
+    "nivelGeografico", "frecuencia", "ultimoDato", "estado",
+    "urlDescarga", "paginaFuente", "archivoIdecba", "notas",
+  ];
+
+  const statusEl = document.getElementById("status");
+  const contentEl = document.getElementById("content");
+  const tableBody = document.getElementById("table-body");
+  const searchInput = document.getElementById("search");
+  const grupoFilter = document.getElementById("grupo-filter");
+  const estadoFilter = document.getElementById("estado-filter");
+  const countEl = document.getElementById("count");
+
+  let indicators = [];
+
+  function isIndicatorRow(row) {
+    return /^\d+$/.test((row[0] || "").trim());
+  }
+
+  function escapeHtml(str) {
+    const div = document.createElement("div");
+    div.textContent = str;
+    return div.innerHTML;
+  }
+
+  function badgeClass(estado) {
+    if (estado.includes("✓")) return "ok";
+    if (estado.includes("⚠")) return "warn";
+    return "other";
+  }
+
+  function render() {
+    const term = searchInput.value.trim().toLowerCase();
+    const grupo = grupoFilter.value;
+    const estado = estadoFilter.value;
+
+    const filtered = indicators.filter((i) => {
+      if (grupo && i.grupo !== grupo) return false;
+      if (estado && i.estado !== estado) return false;
+      if (term) {
+        const haystack = `${i.indicador} ${i.subgrupo} ${i.fuente} ${i.notas}`.toLowerCase();
+        if (!haystack.includes(term)) return false;
+      }
+      return true;
+    });
+
+    countEl.textContent = `${filtered.length} de ${indicators.length} indicadores`;
+
+    tableBody.innerHTML = filtered.map((i) => `
+      <tr>
+        <td class="id-cell">${escapeHtml(i.id)}</td>
+        <td>
+          <div>${escapeHtml(i.grupo)}</div>
+          <div class="subtext">${escapeHtml(i.subgrupo)}</div>
+        </td>
+        <td>
+          <div>${escapeHtml(i.indicador)}</div>
+          ${i.notas ? `<div class="subtext">${escapeHtml(i.notas)}</div>` : ""}
+        </td>
+        <td>
+          <div>${escapeHtml(i.fuente)}</div>
+          <div class="subtext">${escapeHtml(i.instrumento)}</div>
+        </td>
+        <td>${escapeHtml(i.nivelGeografico)}</td>
+        <td>${escapeHtml(i.frecuencia)}</td>
+        <td>${escapeHtml(i.ultimoDato)}</td>
+        <td><span class="badge ${badgeClass(i.estado)}">${escapeHtml(i.estado)}</span></td>
+        <td>
+          <div class="links">
+            ${i.urlDescarga ? `<a href="${escapeHtml(i.urlDescarga)}" target="_blank" rel="noreferrer">Descargar</a>` : ""}
+            ${i.paginaFuente ? `<a href="${escapeHtml(i.paginaFuente)}" target="_blank" rel="noreferrer">Página fuente</a>` : ""}
+          </div>
+        </td>
+      </tr>
+    `).join("");
+  }
+
+  function populateFilters() {
+    const grupos = [...new Set(indicators.map((i) => i.grupo))].sort();
+    const estados = [...new Set(indicators.map((i) => i.estado))].sort();
+
+    grupos.forEach((g) => {
+      const opt = document.createElement("option");
+      opt.value = g;
+      opt.textContent = g;
+      grupoFilter.appendChild(opt);
+    });
+    estados.forEach((e) => {
+      const opt = document.createElement("option");
+      opt.value = e;
+      opt.textContent = e;
+      estadoFilter.appendChild(opt);
+    });
+  }
+
+  async function load() {
+    statusEl.innerHTML = `<div class="status-msg loading">Cargando catálogo de indicadores...</div>`;
+    try {
+      const res = await fetch(SHEET_CSV_URL);
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const csv = await res.text();
+      const { data } = Papa.parse(csv, { skipEmptyLines: true });
+
+      indicators = data
+        .filter(isIndicatorRow)
+        .map((row) => {
+          const obj = {};
+          COLUMN_ORDER.forEach((key, idx) => {
+            obj[key] = (row[idx] || "").trim();
+          });
+          return obj;
+        });
+
+      statusEl.innerHTML = "";
+      contentEl.style.display = "block";
+      populateFilters();
+      render();
+    } catch (err) {
+      statusEl.innerHTML = `<div class="status-msg error">No se pudo cargar el catálogo desde la planilla de origen: ${escapeHtml(err.message)}</div>`;
+    }
+  }
+
+  searchInput.addEventListener("input", render);
+  grupoFilter.addEventListener("change", render);
+  estadoFilter.addEventListener("change", render);
+
+  load();
+</script>
+</body>
+</html>
